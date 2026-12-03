@@ -1,0 +1,78 @@
+# Parametros para o Gazebo (pista 26B).
+topicos_imagem: [/image_raw/compressed, /camera/image_raw/compressed]
+topicos_info: [/camera_info, /camera/camera_info]
+
+camera:
+  fov_graus: 62.2      # so usado se nao houver camera_info
+  largura_tag: 640     # so usado se nao houver camera_info
+  avanco: 0.07         # m, camera a frente do centro do robo
+  fator_dist_tag: 1.0
+
+linha:
+  hsv_min: [20, 100, 100]
+  hsv_max: [35, 255, 255]
+  roi_inicio: 0.55     # fracao da altura onde comeca a regiao util
+  area_min: 60
+  kp: 0.6
+  vel: 0.12
+  ang_max: 0.6
+  giro_busca: 0.4
+  tempo_vao: 1.5       # s andando sem ver linha (vao do tracejado)
+  fator_vao: 0.8
+  tempo_fim: 4.0       # s sem linha, na volta, para considerar que acabou
+  preferencia_ida: esquerda
+  preferencia_volta: centro
+  y_ramo: 0.70         # so escolhe ramo com tracos abaixo desta fracao da imagem
+  avanco_fim: 0.60     # m, do ultimo traco visto ate o fim da linha
+  largura_entrada: 0.70  # m, parede dos dois lados mais perto que isso = corredor/soleira
+  avanco_entrada: 0.25   # m, quanto entra depois da porta
+  raio_regiao: 0.35      # m, distancia da largada para considerar entregue
+  # posicao da regiao inicial vista da saida: [m para a frente, m para a esquerda].
+  # So usada quando a missao nao comeca na regiao (3 volta e 8).
+  regiao_da_saida: [3.0, -2.6]
+
+creeper:
+  faixas:
+    red: [[[0, 120, 70], [10, 255, 255]], [[170, 120, 70], [179, 255, 255]]]
+    green: [[[40, 80, 50], [85, 255, 255]]]
+    blue: [[[95, 120, 50], [130, 255, 255]]]
+  cores: [red, green, blue]
+  area_min: 400
+  altura: 0.16         # m, altura real do corpo colorido (sem a tag)
+  dist_max: 1.6        # m, so registra creeper mais perto que isso
+  kp: 0.8
+  ang_max: 0.4
+  tolerancia: 0.06
+  vel_aproxima: 0.08
+  vel_final: 0.04
+  dist_preparar: 0.45
+  dist_pegar: 0.20
+  graus_frente: 8
+  usar_altura: true    # usa a altura na imagem se o laser nao enxergar o creeper
+
+garra:
+  tempo: 2.0
+
+tag:
+  dist_max: 1.0        # m, tag lida mais longe que isso e ignorada
+  observacoes: 3
+
+nav:
+  raio_robo: 0.16
+  raio_suave: 0.38
+  peso_suave: 6.0
+  vel: 0.15
+  ang_max: 0.8
+  kp_ang: 1.8
+  lookahead: 0.30
+  dist_freio: 0.17
+  tol: 0.12
+
+explora:
+  fronteira_min: 5     # celulas
+  alcance_visao: 0.9   # m, ate onde a camera "cobre" o labirinto (perto: entra nos becos)
+  ciclos_visto: 4      # ciclos (0,1 s) no campo da camera para contar como vista
+  fov_graus: 55
+  saida_setor: 140     # graus livres contiguos para ser "fora"
+  saida_dist: 1.6      # m livres nesse setor
+  saida_longe: 1.0     # m minimos da entrada
