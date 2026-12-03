@@ -104,12 +104,15 @@ class Missao(Node):
             self.ao_terminar(acao.resultado == 'ok')
 
     def pronto(self):
-        ok = (self.p.odom is not None and self.p.leituras is not None and self.p.tem_imagem(5.0)
-              and self.p.pose() is not None and self.p.mapa() is not None)
-        if not ok:
-            self.get_logger().info('Esperando laser, odometria, imagem, TF e /map...',
-                                   throttle_duration_sec=3.0)
-        return ok
+        falta = [nome for nome, ok in (
+            ('odometria (/odom)', self.p.odom is not None),
+            ('laser (/scan)', self.p.leituras is not None),
+            ('imagem da camera', self.p.tem_imagem(5.0)),
+            ('TF map -> base_footprint (Cartographer)', self.p.pose() is not None),
+            ('mapa (/map do Cartographer)', self.p.mapa() is not None)) if not ok]
+        if falta:
+            self.get_logger().info('Esperando: ' + ', '.join(falta), throttle_duration_sec=3.0)
+        return not falta
 
     def proxima(self):
         self.indice += 1
