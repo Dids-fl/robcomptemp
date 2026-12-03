@@ -13,9 +13,11 @@ from launch_ros.actions import Node
 
 # (x, y, yaw) no mundo da pista 26B
 INICIOS = {
-    'regiao': ('1.40', '2.65', '-1.57'),       # bifurcacao do alto, virado para a entrada
-    'entrada': ('1.50', '-0.65', '-1.57'),     # porta do ramo direito (porta A)
-    'saida': ('-1.30', '-0.35', '1.57'),       # porta do ramo esquerdo (porta B)
+    # Convencao do professor (models/Walls/casa26B/model.sdf): entrada A0 (oeste),
+    # saida D0 (leste).
+    'regiao': ('1.40', '2.75', '3.14'),        # bifurcacao do alto, virado para a linha de ida (oeste)
+    'entrada': ('-1.30', '-0.65', '-1.57'),    # porta A0 (oeste), virado para dentro
+    'saida': ('1.50', '-0.35', '1.57'),        # porta D0 (leste), virado para fora
     'lab_cima': ('0.10', '-0.30', '0.0'),      # so no lab_real.world
     'lab_baixo': ('0.10', '-3.32', '0.0'),
     'beco': ('-0.45', '-1.60', '1.57'),

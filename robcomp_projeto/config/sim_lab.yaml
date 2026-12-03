@@ -20,7 +20,11 @@ linha:
   tempo_vao: 1.5       # s andando sem ver linha (vao do tracejado)
   fator_vao: 0.8
   tempo_fim: 4.0       # s sem linha, na volta, para considerar que acabou
-  preferencia_ida: esquerda
+  # Ida ate a entrada A0 (oeste): na bifurcacao da largada pega o ramo da direita;
+  # depois de troca_preferencia_m segue reto, para atravessar o cruzamento em "+".
+  preferencia_ida: direita
+  preferencia_ida_depois: centro
+  troca_preferencia_m: 1.5
   preferencia_volta: centro
   y_ramo: 0.70         # so escolhe ramo com tracos abaixo desta fracao da imagem
   avanco_fim: 0.60     # m, do ultimo traco visto ate o fim da linha
@@ -29,7 +33,7 @@ linha:
   raio_regiao: 0.35      # m, distancia da largada para considerar entregue
   # posicao da regiao inicial vista da saida: [m para a frente, m para a esquerda].
   # So usada quando a missao nao comeca na regiao (3 volta e 8).
-  regiao_da_saida: [3.0, -2.6]
+  regiao_da_saida: [3.1, 0.1]
 
 creeper:
   faixas:

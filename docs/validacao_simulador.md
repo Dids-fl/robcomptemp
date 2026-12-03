@@ -1,6 +1,6 @@
 # Validação no simulador
 
-Este documento reúne as rodadas das missões no simulador Gazebo feitas em 25/11/2026, todas no sentido atual do percurso (entrada pela porta A, no ramo direito da pista; saída pela porta B, no ramo esquerdo). Os dados foram extraídos dos logs de cada execução (`~/.ros/log/python3_*.log` e logs dos testes automáticos). Nenhuma missão foi executada no robô real até esta data.
+Este documento reúne as rodadas das missões no simulador Gazebo feitas em 25/11/2026, todas no sentido usado até então (entrada pela porta do ramo direito da pista e saída pela do ramo esquerdo). **Em 03/12/2026 o projeto passou a seguir a convenção do professor (entrada A0, oeste; saída D0, leste), o inverso desse sentido. As rodadas abaixo são da versão anterior e precisam ser refeitas com a convenção nova.** Os dados foram extraídos dos logs de cada execução (`~/.ros/log/python3_*.log` e logs dos testes automáticos). Nenhuma missão foi executada no robô real até esta data.
 
 ## Como reproduzir
 

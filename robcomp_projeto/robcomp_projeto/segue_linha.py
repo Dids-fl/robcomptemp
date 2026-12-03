@@ -29,6 +29,9 @@ class SegueLinha(Acao):
         self.modo = modo
         self.regiao = regiao                 # (x, y) da largada no mapa, se conhecida
         self.pref = self.par['preferencia_' + modo]
+        # Na ida, a preferencia so vale na bifurcacao da largada; depois de
+        # `troca_preferencia_m` o robo segue reto (ex.: atravessa o cruzamento em "+").
+        self.pref_depois = self.par.get('preferencia_%s_depois' % modo)
         self.cx_anterior = None
         self.ang_anterior = 0.0
         self.giro = self.par['giro_busca']
@@ -65,6 +68,11 @@ class SegueLinha(Acao):
             self.get_logger().info('Dentro da regiao inicial.')
             self.termina()
             return
+
+        if self.pref_depois and self.pref != self.pref_depois \
+                and self.distancia_andada() > self.par.get('troca_preferencia_m', 0.0):
+            self.get_logger().info('Preferencia da linha: %s -> %s.' % (self.pref, self.pref_depois))
+            self.pref = self.pref_depois
 
         if not self.p.carregando and self.p.dist(0, 15) < self.DIST_OBSTACULO_M:
             return                           # algo na frente: espera

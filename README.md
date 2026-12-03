@@ -54,9 +54,15 @@ ros2 launch robcomp_projeto missao.launch.py numero:=5 ambiente:=real
 | 9 | `numero:=9` | na região inicial |
 
 O launch inicia o Cartographer (mapa vazio), o RViz e o nó da missão.
-A região inicial é a bifurcação do alto da pista. O robô desce pelo ramo da entrada
-(porta A do `map.pgm`, à esquerda de quem olha o labirinto de frente) e volta pelo outro.
+A região inicial é a bifurcação do alto da pista. Seguimos a convenção do professor
+(`casa26B/model.sdf`): a entrada é a porta A0, no lado oeste do labirinto, e a saída é a
+porta D0, no lado leste. Na região inicial, coloque o robô sobre a linha, virado para o oeste
+(para a linha de ida). Na ida ele pega o ramo da direita na bifurcação e depois segue
+reto, atravessando o cruzamento em "+"; na volta ele sobe pela linha do lado da saída.
 Na região inicial, coloque-o virado para a linha de ida.
+
+Se você já rodou uma versão anterior (com entrada e saída invertidas), apague
+`~/resultados_projeto/labirinto_conhecido.yaml` e `~/resultados_sim/labirinto_conhecido.yaml`.
 
 Os pontos achados ficam em `~/resultados_projeto/`. As missões 5 e 6 gravam ali
 `labirinto_conhecido.yaml` (creeper e saída em relação à entrada), que só as
