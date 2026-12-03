@@ -45,6 +45,29 @@ class CalibraHSV(Node):
         cv2.namedWindow('camera')
         cv2.setMouseCallback('camera', self.clique)
         self.get_logger().info('Clique na janela "camera" para ver o HSV. q para sair.')
+        self.get_logger().info('Assinando: ' + ', '.join(self.cfg['topicos_imagem']))
+        self.inicio = self.get_clock().now()
+        self.create_timer(0.05, self.tick)   # mantem a janela viva mesmo sem imagem
+
+    def tick(self):
+        if self.n == 0:
+            espera = (self.get_clock().now() - self.inicio).nanoseconds / 1e9
+            tela = np.zeros((240, 640, 3), np.uint8)
+            cv2.putText(tela, 'aguardando imagem do robo... %.0f s' % espera, (20, 120),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+            cv2.imshow('camera', tela)
+            if espera > 5 and int(espera * 20) % 100 == 0:   # a cada 5 s
+                topicos = [n for n, tipos in self.get_topic_names_and_types()
+                           if any('Image' in tp for tp in tipos) and self.count_publishers(n) > 0]
+                self.get_logger().warn(
+                    'Nenhuma imagem ainda. Topicos de imagem com publicador: %s '
+                    '(nenhum = o computador nao esta vendo o robo: confira o Wi-Fi do robo '
+                    'e o ROS_DOMAIN_ID)' % (topicos or 'nenhum'))
+        tecla = cv2.waitKey(1) & 0xFF
+        if tecla in (ord('0'), ord('1'), ord('2')):
+            self.modo = int(chr(tecla))
+        elif tecla == ord('q'):
+            raise SystemExit
 
     def clique(self, evento, x, y, *_):
         if evento == cv2.EVENT_LBUTTONDOWN and self.hsv is not None:
@@ -73,11 +96,6 @@ class CalibraHSV(Node):
                 saida[total > 0] = CORES_BGR[cor]
         cv2.imshow('camera', frame)
         cv2.imshow('mascaras', saida)
-        tecla = cv2.waitKey(1) & 0xFF
-        if tecla in (ord('0'), ord('1'), ord('2')):
-            self.modo = int(chr(tecla))
-        elif tecla == ord('q'):
-            raise SystemExit
 
 
 def main():
