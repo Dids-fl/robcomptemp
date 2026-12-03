@@ -90,3 +90,9 @@ fecha com ele à frente. Os resultados da simulação ficam em `~/resultados_sim
 
 Os itens marcados com `(R)` em `robcomp_projeto/config/real.yaml` dependem do robô.
 Com `--symlink-install`, editar o YAML já vale na próxima execução.
+
+Cores (robô parado): `python3 robcomp_projeto/ferramentas/calibra_hsv.py`, na raiz do
+repositório. A janela `mascaras` mostra o que o `real.yaml` enxerga como linha (amarelo) e
+como creeper vermelho, verde e azul; clicar na janela `camera` imprime o HSV do ponto.
+Ajuste `linha.hsv_min/hsv_max` e `creeper.faixas` até a linha e os creepers aparecerem
+inteiros, sem pegar o chão. Teclas: 1 só linha, 2 só creepers, 0 tudo, q sai.
