@@ -1,6 +1,29 @@
 # Validação no simulador
 
-Este documento reúne as rodadas das missões no simulador Gazebo feitas em 25/11/2026, todas no sentido usado até então (entrada pela porta do ramo direito da pista e saída pela do ramo esquerdo). **Em 03/12/2026 o projeto passou a seguir a convenção do professor (entrada A0, oeste; saída D0, leste), o inverso desse sentido. As rodadas abaixo são da versão anterior e precisam ser refeitas com a convenção nova.** Os dados foram extraídos dos logs de cada execução (`~/.ros/log/python3_*.log` e logs dos testes automáticos). Nenhuma missão foi executada no robô real até esta data.
+Este documento reúne as rodadas das missões no simulador Gazebo feitas em 25/11/2026, todas no sentido usado até então (entrada pela porta do ramo direito da pista e saída pela do ramo esquerdo). Em 03/12/2026 o projeto passou a seguir a convenção do professor (entrada A0, oeste; saída D0, leste), o inverso desse sentido. As rodadas com a convenção nova estão logo abaixo; as seções seguintes são da versão anterior. Os dados foram extraídos dos logs de cada execução (`~/.ros/log/python3_*.log` e logs dos testes automáticos). Nenhuma missão foi executada no robô real até esta data.
+
+## Rodadas de 03/12/2026 (convenção do professor)
+
+Rodadas no Gazebo 11 com ROS 2 Humble, sem janela (`gui:=false rviz:=false`), na pista 26B do pacote `my_simulation` atualizado (commit 59495c3), com `TURTLEBOT3_MODEL=burger_insper`. Cada rodada começou com `teste.launch.py`. Ao fim, a posição real do robô foi lida no Gazebo (`gz model -m burger_insper -p`) e comparada com as portas do `casa26B/model.sdf` (A0 em x = -1,325 e D0 em x = 1,525, ambas em y = -0,55). O tempo vai do "=== etapa 1" até "MISSAO CONCLUIDA", em tempo de relógio; a renderização da câmera era por software, então a simulação rodou mais devagar que em um computador com placa de vídeo.
+
+| Missão | Resultado | Tempo (s) | Onde terminou (x, y no mundo) | Observações |
+|---|---|---|---|---|
+| 3 ida | sucesso | 73 | (-1,36; -0,76), logo após a A0 | troca de preferência direita → centro aos 1,5 m |
+| 3 volta | sucesso | 31 | (1,34; 2,42), região inicial | "Dentro da regiao inicial" |
+| 5 | sucesso | 263 | (1,59; -0,52), na D0 | creeper visto a menos de 0,1 m da posição real |
+| 5 (após a mudança da busca da saída) | sucesso | 231 | (1,49; -0,51), na D0 | |
+| 1 | sucesso | 112 | (1,42; -0,74), na D0 | usa `labirinto_conhecido.yaml` gravado pela 5 |
+| 2 | sucesso | 160 | (1,51; -0,75), na D0 | PEGOU |
+| 4 | sucesso | 281 | (1,38; 2,26), região inicial, após entregar | PEGOU, linha de ida e de volta, entrega |
+| 6 | sucesso | 128 | perto do creeper (-1,15; -4,35) | PEGOU |
+| 7 | sucesso | 50 | — | tag 100 em (-0,43; -0,87) no mundo; real (-0,45; -0,85) |
+| 8 (início antigo, sala A3) | falha | 213 | (-1,11; 2,88) | saiu pela A0 e entregou fora da região |
+| 8 (início na D2) | falha | 300 | (-1,07; 2,91) | saiu pela A0 |
+| 8 (início na C1) | falha | 358 | (-1,01; 2,83) | saiu pela A0 |
+| 8 (C1 + busca da saída com prioridade) | sucesso | 376 | (1,70; 2,71), região inicial | saída em (1,52; -0,63), D0 |
+| 9 | sucesso | 937 | (1,38; 2,29), região inicial, após entregar | PEGOU; tag 100 em (-0,50; -0,83); saída na D0 |
+
+A missão 8 só funcionou depois de duas mudanças: começar na sala C1 (de onde o laser enxerga o lado de fora da D0) e, na busca da saída, dar prioridade ao ponto já mapeado que parece lado de fora. Foi uma única rodada de sucesso; o risco de sair pela entrada continua sendo a principal limitação dessa missão.
 
 ## Como reproduzir
 
