@@ -21,7 +21,7 @@ INICIOS = {
     'lab_cima': ('0.10', '-0.30', '0.0'),      # so no lab_real.world
     'lab_baixo': ('0.10', '-3.32', '0.0'),
     'beco': ('-0.45', '-1.60', '1.57'),
-    'dentro': ('-0.40', '-3.60', '1.57'),
+    'dentro': ('0.55', '-1.95', '1.57'),       # sala leste (C1), virado para o norte
 }
 
 

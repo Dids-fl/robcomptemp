@@ -50,7 +50,7 @@ ros2 launch robcomp_projeto missao.launch.py numero:=5 ambiente:=real
 | 3 volta | `numero:=3 trecho:=volta` | na saída, virado para fora e alinhado com as paredes |
 | 4 | `numero:=4` | na região inicial |
 | 5, 6, 7 | `numero:=5`, `6` ou `7` | na entrada, virado para dentro |
-| 8 | `numero:=8` | dentro do labirinto, com o creeper na garra levantada |
+| 8 | `numero:=8` | dentro do labirinto, na sala leste (C1), virado para o norte, com o creeper na garra levantada |
 | 9 | `numero:=9` | na região inicial |
 
 O launch inicia o Cartographer (mapa vazio), o RViz e o nó da missão.

@@ -45,6 +45,11 @@ DESVIO_CREEPER_M = 0.15
 DESVIO_TAG_M = 0.20
 IDADE_IMAGEM_S = 0.3
 RECUO_FORA_M = 0.15
+# Busca da saida: ponto livre ja mapeado que "parece lado de fora"
+DIST_PAREDE_FORA_M = 0.5    # so testa celulas a pelo menos isso de qualquer parede
+PASSO_FORA_CELULAS = 4      # amostra a cada 4 celulas (0,2 m)
+MAX_TESTES_FORA = 150       # limite de pontos testados por escolha
+PRIORIDADE_FORA = 100.0     # desconto na nota: prefere o ponto 'de fora' as fronteiras
 
 
 class Explorador(Acao):
@@ -66,9 +71,11 @@ class Explorador(Acao):
             'escolher': self.escolher, 'ir': self.ir, 'esperar': self.esperar, 'girar': self.girar})
 
     # -------------------------------------------------------------- controle
-    def reset(self, buscar_visual, parar_se):
-        """buscar_visual: cobre o labirinto com a camera. parar_se: funcao -> bool."""
+    def reset(self, buscar_visual, parar_se, buscar_saida=False):
+        """buscar_visual: cobre o labirinto com a camera. parar_se: funcao -> bool.
+        buscar_saida: tambem vai ate pontos ja mapeados que parecem lado de fora."""
         self.buscar_visual = buscar_visual
+        self.buscar_saida = buscar_saida
         self.parar_se = parar_se
         self.passadas = 0
         self.t_sem_alvo = None
@@ -103,6 +110,14 @@ class Explorador(Acao):
         if self.buscar_visual:
             for cels in mapa.grupos(self.nao_vistas(mapa, custos), MIN_CELULAS_VISUAL):
                 self.adiciona(opcoes, mapa, cels, custos, 'visual')
+        if self.buscar_saida:
+            cel = self.parece_fora(mapa, custos)
+            if cel is not None:
+                n = len(opcoes)
+                self.adiciona(opcoes, mapa, [cel], custos, 'fora')
+                if len(opcoes) > n:   # e o proprio objetivo: vale mais que qualquer fronteira
+                    nota, ponto, centro, tipo = opcoes[-1]
+                    opcoes[-1] = (nota - PRIORIDADE_FORA, ponto, centro, tipo)
         if not opcoes:
             self.sem_opcao()
             return
@@ -168,8 +183,35 @@ class Explorador(Acao):
                 mascara[linha, coluna] = False
         return mascara
 
+    def parece_fora(self, mapa, custos):
+        """Celula livre e alcancavel mais barata que, vista do mapa, ja parece o lado de
+        fora (setor largo sem parede, o mesmo criterio da saida). Serve quando o laser
+        ja enxergou a saida por uma porta: essa area nao e mais fronteira, mas e para
+        la que o robo precisa ir. Nao usa nenhuma informacao previa do labirinto."""
+        marca = mapa.livre & np.isfinite(custos) & (mapa.dist > DIST_PAREDE_FORA_M)
+        amostra = np.zeros_like(marca)
+        amostra[::PASSO_FORA_CELULAS, ::PASSO_FORA_CELULAS] = True
+        cels = np.argwhere(marca & amostra)
+        if len(cels) == 0:
+            return None
+        ordem = np.argsort(custos[cels[:, 0], cels[:, 1]])
+        setor = self.par['saida_setor']
+        for linha, coluna in cels[ordem[:MAX_TESTES_FORA]]:
+            ponto = mapa.ponto(linha, coluna)
+            if self.fora(ponto, folga=0.0):          # alem da entrada (ou da saida)
+                continue
+            if self.entrada is not None and math.dist(ponto, self.entrada[:2]) < self.par['saida_longe']:
+                continue
+            if any(math.dist(ponto, ignorado) < RAIO_IGNORADO_M for ignorado in self.ignorados):
+                continue
+            if mapa.abertura(ponto[0], ponto[1], self.par['saida_dist']) > setor:
+                return (int(linha), int(coluna))
+        return None
+
     def ainda_interessa(self):
         mapa = self.p.mapa()
+        if self.tipo == 'fora':
+            return self.saida is None
         if self.tipo == 'fronteira':
             mascara = self.fronteiras(mapa)
         else:
@@ -182,7 +224,7 @@ class Explorador(Acao):
     def chegou(self):
         """Fronteira: o laser ja ve 360 graus, basta esperar o mapa atualizar.
         Mancha visual: gira, porque a camera so enxerga para a frente."""
-        if self.tipo == 'fronteira':
+        if self.tipo in ('fronteira', 'fora'):
             self.t_chegada = self.agora()
             self.muda('esperar')
         elif self.ainda_interessa():

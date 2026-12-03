@@ -211,7 +211,7 @@ class Missao(Node):
         if self.exp.saida is not None:
             self.vai_para_saida()
             return
-        self.exp.reset(False, self.achou_saida)
+        self.exp.reset(False, self.achou_saida, buscar_saida=True)
         self.roda(self.exp, self.fim_explorar_saida)
 
     def achou_saida(self):
