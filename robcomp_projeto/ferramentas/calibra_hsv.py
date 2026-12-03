@@ -23,7 +23,7 @@ import yaml
 from cv_bridge import CvBridge
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
-from sensor_msgs.msg import CompressedImage
+from sensor_msgs.msg import CompressedImage, Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(AQUI, '..', 'config', 'real.yaml')
@@ -42,10 +42,12 @@ class CalibraHSV(Node):
         qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
         for topico in self.cfg['topicos_imagem']:
             self.create_subscription(CompressedImage, topico, self.imagem, qos)
+        for topico in ('/image_raw', '/camera/image_raw'):     # imagem crua, se for a que chega
+            self.create_subscription(Image, topico, self.imagem, qos)
         cv2.namedWindow('camera')
         cv2.setMouseCallback('camera', self.clique)
         self.get_logger().info('Clique na janela "camera" para ver o HSV. q para sair.')
-        self.get_logger().info('Assinando: ' + ', '.join(self.cfg['topicos_imagem']))
+        self.get_logger().info('Assinando: ' + ', '.join(self.cfg['topicos_imagem'] + ['/image_raw', '/camera/image_raw']))
         self.inicio = self.get_clock().now()
         self.create_timer(0.05, self.tick)   # mantem a janela viva mesmo sem imagem
 
@@ -75,7 +77,10 @@ class CalibraHSV(Node):
             print(f'HSV em ({x}, {y}): [{h}, {s}, {v}]')
 
     def imagem(self, msg):
-        frame = self.bridge.compressed_imgmsg_to_cv2(msg, 'bgr8')
+        if isinstance(msg, CompressedImage):
+            frame = self.bridge.compressed_imgmsg_to_cv2(msg, 'bgr8')
+        else:
+            frame = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
         self.n += 1
         if self.n == 1:
             self.get_logger().info(f'Recebendo imagem {frame.shape[1]}x{frame.shape[0]}.')

@@ -91,6 +91,9 @@ fecha com ele à frente. Os resultados da simulação ficam em `~/resultados_sim
 Os itens marcados com `(R)` em `robcomp_projeto/config/real.yaml` dependem do robô.
 Com `--symlink-install`, editar o YAML já vale na próxima execução.
 
+Câmera: `python3 robcomp_projeto/ferramentas/testa_camera.py` abre uma janela para cada
+tópico de imagem publicado (cru e comprimido), com os quadros por segundo.
+
 Cores (robô parado): `python3 robcomp_projeto/ferramentas/calibra_hsv.py`, na raiz do
 repositório. A janela `mascaras` mostra o que o `real.yaml` enxerga como linha (amarelo) e
 como creeper vermelho, verde e azul; clicar na janela `camera` imprime o HSV do ponto.
